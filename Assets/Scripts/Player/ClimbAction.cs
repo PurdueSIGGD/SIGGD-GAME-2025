@@ -77,6 +77,7 @@ public class ClimbAction : MonoBehaviour
     private PlayerStateMachine stateMachine;
     private PlayerInput playerInput; // expected to be parented to the player object
     private PlayerStamina stamina;
+    private Collider playerCollider; // used to find the player's feet for the floor-grab check
     #endregion
 
     #region Climbable surface tagging
@@ -152,6 +153,7 @@ public class ClimbAction : MonoBehaviour
         stateMachine = playerID.stateMachine;
         playerInput = playerObject.GetComponent<PlayerInput>();
         stamina = playerObject.GetComponent<PlayerStamina>();
+        playerCollider = playerObject.GetComponent<Collider>();
 
         while (!FMODEvents.Instance.Initialized)
         {
@@ -372,6 +374,10 @@ public class ClimbAction : MonoBehaviour
     [Tooltip("Makes the raycast fatter when grabbing walls idk how else to say it.")]
     [SerializeField] [Range(0f, .25f)] private float raycastRadius = 0.1f;
 
+    [SerializeField] [Range(0f, 90f)] private float maxFloorGrabAngle = 50f;
+
+    [SerializeField] [Range(0f, 1f)] private float floorGrabHeightMargin = 0.3f;
+
     [Tooltip("Distance from the normal of a hand for target climbing position. How far from the wall the player is.")]
     [SerializeField] private float handToPlayerDistance = 1.75f;
 
@@ -584,7 +590,7 @@ public class ClimbAction : MonoBehaviour
         Vector3 rayOrigin = cameraTransform.position;
         Vector3 cameraDirection = GetCameraDirection();
 
-        bool rayHit = Physics.Raycast(rayOrigin, cameraDirection, out hit, grabRange, climbingLayerMask);
+        bool rayHit = GrabRaycast(rayOrigin, cameraDirection, out hit);
         //Debug.DrawRay(rayOrigin, (rayOrigin + cameraDirection), Color.white); // debug ray
 
         Vector3 perpendicular_camera = Vector3.Cross(cameraDirection, Vector3.up);
@@ -607,7 +613,7 @@ public class ClimbAction : MonoBehaviour
             Vector3 newRayOrigin = rayOrigin + (perpendicular_camera * xOffset) + (tangent_camera * yOffset);
 
             // new raycast
-            rayHit = Physics.Raycast(newRayOrigin, cameraDirection, out hit, grabRange, climbingLayerMask);
+            rayHit = GrabRaycast(newRayOrigin, cameraDirection, out hit);
             //Debug.DrawRay(newRayOrigin, (newRayOrigin + cameraDirection), Color.red); // debug ray
             raysFired += 1;
         }
@@ -619,6 +625,27 @@ public class ClimbAction : MonoBehaviour
         } else {
             return hit;
         }
+    }
+
+
+    private bool GrabRaycast(Vector3 origin, Vector3 direction, out RaycastHit hit) {
+        if (!Physics.Raycast(origin, direction, out hit, grabRange, climbingLayerMask)) {
+            return false;
+        }
+        if (IsGroundBelowPlayer(hit)) {
+            hit = new RaycastHit();
+            return false;
+        }
+        return true;
+    }
+
+    private bool IsGroundBelowPlayer(RaycastHit hit) {
+        bool facesUp = Vector3.Angle(hit.normal, Vector3.up) <= maxFloorGrabAngle;
+        if (!facesUp) {
+            return false;
+        }
+        float feetHeight = playerCollider != null ? playerCollider.bounds.min.y : playerRigidbody.position.y;
+        return hit.point.y <= feetHeight + floorGrabHeightMargin;
     }
 
 

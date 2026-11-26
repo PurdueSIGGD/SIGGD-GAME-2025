@@ -49,9 +49,9 @@ public class PlayerHUD : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.U)) {
-            if (hudEnabled) FadeOut();
-            else FadeIn();
+        if (GameStateManager.Instance == null)
+        {
+            return;
         }
         if (GameStateManager.Instance.getGameState() != GameStateManager.GameState.PEACEFUL) {
             TriggerHUDEvent();
