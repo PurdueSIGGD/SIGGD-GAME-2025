@@ -16,6 +16,8 @@ public class PlayerStamina : MonoBehaviour
 
     [SerializeField] Slider staminaSlider;
     [SerializeField] Image staminaSliderBar;
+    [SerializeField] Color staminaColor = new Color(0.35f, 0.86f, 0.47f);
+    [SerializeField] Color exhaustedColor = new Color(0.92f, 0.31f, 0.31f);
 
     public Action<float> OnStaminaDecrease;
 
@@ -75,11 +77,11 @@ public class PlayerStamina : MonoBehaviour
         staminaSlider.value = currentStamina / maxStamina;
         if (coroutine != null)
         {
-            staminaSliderBar.color = Color.red;
+            staminaSliderBar.color = exhaustedColor;
         }
         else
         {
-            staminaSliderBar.color = Color.green;
+            staminaSliderBar.color = staminaColor;
         }
 
         isSprinting = psm.IsSprinting;

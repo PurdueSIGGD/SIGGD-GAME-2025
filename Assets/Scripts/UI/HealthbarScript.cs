@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,7 +6,10 @@ public class HealthbarScript : MonoBehaviour
 {
     [SerializeField] private Slider healthSlider;
 
+    [SerializeField] private TMP_Text valueText;
+
     private Image fillImage;
+    private int lastShown = -1;
 
     private void Awake()
     {
@@ -22,7 +26,7 @@ public class HealthbarScript : MonoBehaviour
             {
                 fillImage.type = Image.Type.Filled;
                 fillImage.fillMethod = Image.FillMethod.Radial360;
-                fillImage.fillOrigin = 0;
+                fillImage.fillOrigin = (int)Image.Origin360.Top;
                 fillImage.fillClockwise = true;
                 Debug.Log("[Healthbar] Enforced fillImage type=Filled, method=Radial360");
             }
@@ -93,5 +97,15 @@ public class HealthbarScript : MonoBehaviour
             fillImage.fillAmount = Mathf.Clamp01(percent);
             Canvas.ForceUpdateCanvases();
         }
+        UpdateValueText(ph.CurrentHealth, ph.MaxHealth);
+    }
+
+    private void UpdateValueText(float current, float max)
+    {
+        if (valueText == null) return;
+        int pct = max > 0 ? Mathf.CeilToInt(Mathf.Clamp01(current / max) * 100f) : 0;
+        if (pct == lastShown) return;
+        lastShown = pct;
+        valueText.text = pct.ToString();
     }
 }

@@ -59,6 +59,7 @@ namespace SIGGD.Mobs.Hyena
 
             yield return StartCoroutine(AttackSequence(target));
 
+            animatorController.DisableDamage();
             animatorController.SetLook(false);
             isLunging = false;
             attackRoutine = null;
@@ -124,6 +125,8 @@ namespace SIGGD.Mobs.Hyena
 
             if (hyenaLungeBehaviour != null)
                 hyenaLungeBehaviour.ExitBehaviour(); // and/or add an ExitBehaviour there too
+            if (animatorController != null)
+                animatorController.DisableDamage();
             isLunging = false;
             currentTarget = null;
         }

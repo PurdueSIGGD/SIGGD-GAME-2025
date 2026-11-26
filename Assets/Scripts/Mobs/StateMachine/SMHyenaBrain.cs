@@ -116,6 +116,7 @@ namespace SIGGD.Mobs.StateMachine
             {
                 AudioManager.Instance.PlayOneShotNoAsync(parrySound, PlayerID.Instance.gameObject.transform.position);
                 StartCoroutine(PlayerInvincible(1));
+                GetComponent<EnemyAnimator>()?.DisableDamage(); // a parried lunge can't hit
                 parriedState.SetDirection(ctx.Transform.forward);
                 stateMachine.ChangeState(parriedState);
             }

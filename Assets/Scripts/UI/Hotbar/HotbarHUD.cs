@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +24,10 @@ public class HotbarHUD : MonoBehaviour
     [SerializeField] private RectTransform slotAnchor;
     [Tooltip("Pixel distance between slot centres.")]
     [SerializeField] private float slotSpacing = 80f;
+    [SerializeField] private bool centerRow = false;
+    [SerializeField] private bool showEmptySlots = false;
+    [SerializeField] private bool pinToBottomCentre = false;
+    [SerializeField] private float bottomOffset = 95f;
 
     [Header("Selection Indicator")]
     [Tooltip("Instance (not prefab) of the selection border in the scene. Shared across slots.")]
@@ -30,10 +36,22 @@ public class HotbarHUD : MonoBehaviour
     [Header("Selected Item Display")]
     [Tooltip("Image on the right that shows the currently selected item icon.")]
     [SerializeField] private Image selectedItemImage;
+    [SerializeField] private TMP_Text selectedItemLabel;
+    [SerializeField] private float selectedLabelOffset = 78f;
 
     private readonly List<HotbarItemUI> activeSlots = new();
     // Set to true when a rebuild is requested but Inventory isn't ready yet
     private bool pendingRebuild;
+
+    void Awake()
+    {
+        if (pinToBottomCentre && transform is RectTransform rt)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, bottomOffset);
+        }
+    }
 
     void OnEnable()
     {
@@ -82,27 +100,42 @@ public class HotbarHUD : MonoBehaviour
 
         InventorySlot[] hotbar = Inventory.Instance.GetHotbarSlots();
         int spawnIndex = 0;
+        int occupiedCount = 0;
+        foreach (var d in hotbar)
+        {
+            if (showEmptySlots || IsOccupied(d))
+                occupiedCount++;
+        }
 
         // Iterate right-to-left through occupied slots so slot[0] ends up furthest left
         for (int i = 0; i < hotbar.Length; i++)
         {
             InventorySlot data = hotbar[i];
-            if (data == null || data.count == 0 || data.itemInfo == null ||
-                data.itemInfo.itemName == ItemInfo.ItemName.Empty)
+            bool occupied = IsOccupied(data);
+            if (!occupied && !showEmptySlots)
                 continue;
 
             GameObject go = Instantiate(slotPrefab, slotAnchor.parent);
             HotbarItemUI itemUI = go.GetComponent<HotbarItemUI>();
-            itemUI.SetItem(data.itemInfo, data.count, i);
+            itemUI.SetItem(occupied ? data.itemInfo : null, occupied ? data.count : 0, i);
 
             RectTransform rt = go.GetComponent<RectTransform>();
-            // Grow leftward from the anchor: spawnIndex 0 is the rightmost slot
-            rt.anchoredPosition = slotAnchor.anchoredPosition + Vector2.left * (spawnIndex * slotSpacing);
+            if (centerRow)
+            {
+                // Centred row: lowest hotbar index on the left
+                float offset = (spawnIndex - (occupiedCount - 1) * 0.5f) * slotSpacing;
+                rt.anchoredPosition = slotAnchor.anchoredPosition + Vector2.right * offset;
+            }
+            else
+            {
+                // Grow leftward from the anchor: spawnIndex 0 is the rightmost slot
+                rt.anchoredPosition = slotAnchor.anchoredPosition + Vector2.left * (spawnIndex * slotSpacing);
+            }
 
             // Wire up click: select this hotbar index immediately
             var capturedIndex = i;
             var btn = go.GetComponent<Button>();
-            if (btn != null)
+            if (btn != null && occupied)
                 btn.onClick.AddListener(() => Inventory.Instance.Select(capturedIndex));
 
             activeSlots.Add(itemUI);
@@ -136,10 +169,23 @@ public class HotbarHUD : MonoBehaviour
             }
         }
 
+        HotbarItemUI target = activeSlots.Find(s => s.HotbarIndex == hotbarIndex);
+
+        // Selected item name above its slot
+        if (selectedItemLabel != null)
+        {
+            bool show = target != null && selected != null && selected.itemName != ItemInfo.ItemName.Empty;
+            selectedItemLabel.gameObject.SetActive(show);
+            if (show)
+            {
+                selectedItemLabel.text = PrettyName(selected.itemName.ToString());
+                selectedItemLabel.rectTransform.anchoredPosition =
+                    target.GetComponent<RectTransform>().anchoredPosition + Vector2.up * selectedLabelOffset;
+            }
+        }
+
         // Move the selection indicator
         if (selectionIndicator == null) return;
-
-        HotbarItemUI target = activeSlots.Find(s => s.HotbarIndex == hotbarIndex);
         if (target != null)
         {
             selectionIndicator.SetVisible(true);
@@ -149,5 +195,14 @@ public class HotbarHUD : MonoBehaviour
         {
             selectionIndicator.SetVisible(false);
         }
+    }
+
+    private static bool IsOccupied(InventorySlot d) =>
+        d != null && d.count != 0 && d.itemInfo != null && d.itemInfo.itemName != ItemInfo.ItemName.Empty;
+
+    private static string PrettyName(string enumName)
+    {
+        // "PlaceableLantern" -> "PLACEABLE LANTERN"
+        return Regex.Replace(enumName, "(?<=[a-z0-9])(?=[A-Z])", " ").ToUpperInvariant();
     }
 }

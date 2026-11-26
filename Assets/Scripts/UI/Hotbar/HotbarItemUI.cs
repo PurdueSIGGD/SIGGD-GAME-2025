@@ -10,6 +10,7 @@ public class HotbarItemUI : MonoBehaviour
 {
     [SerializeField] private Image iconImage;
     [SerializeField] private TextMeshProUGUI countText;
+    [SerializeField] private TextMeshProUGUI keyText;
 
     private int hotbarIndex;
 
@@ -32,7 +33,12 @@ public class HotbarItemUI : MonoBehaviour
 
         if (countText != null)
         {
-            countText.text = count > 1 ? count.ToString() : "";
+            countText.text = count > 1 ? "x" + count : "";
+        }
+
+        if (keyText != null)
+        {
+            keyText.text = (index + 1).ToString();
         }
     }
 

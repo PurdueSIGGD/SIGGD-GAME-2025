@@ -8,6 +8,7 @@ public class PlayerHUD : MonoBehaviour
     [SerializeField] Canvas canvas;
     [SerializeField] CanvasGroup hudCanvasGroup;
     [SerializeField] float maxAlpha = 0.6f;
+    [SerializeField] bool showHexGrid = true;
 
     public float hudFadeDuration = 1f;
     public float hudTimeout = 5f;
@@ -20,6 +21,11 @@ public class PlayerHUD : MonoBehaviour
     void Awake()
     {
         ShowCanvas();
+        if (canvas != null)
+        {
+            var hex = canvas.transform.Find("Hex Grid");
+            if (hex != null) hex.gameObject.SetActive(showHexGrid);
+        }
         if (SceneManager.GetActiveScene().name == "ShipScene")
         {
             hudCanvasGroup.alpha = 0f;

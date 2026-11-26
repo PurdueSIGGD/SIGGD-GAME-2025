@@ -551,7 +551,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   canvas: {fileID: 6243633009948686433}
   hudCanvasGroup: {fileID: 2769247241946904691}
-  maxAlpha: 0.7
+  maxAlpha: 0.9
   hudFadeDuration: 1
   hudTimeout: 5
 --- !u!114 &3558872390078823171
@@ -574,6 +574,8 @@ MonoBehaviour:
   climbingGlovesReduction: 0.5
   staminaSlider: {fileID: 8131535977890595846}
   staminaSliderBar: {fileID: 4503848958787865837}
+  staminaColor: {r: 0.35, g: 0.86, b: 0.47, a: 1}
+  exhaustedColor: {r: 0.92, g: 0.31, b: 0.31, a: 1}
 --- !u!114 &1124192817399324371
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1087,6 +1089,14 @@ PrefabInstance:
     - target: {fileID: 7627168817080551912, guid: 489d03fcbabb5074abc6779394e78d2a, type: 3}
       propertyPath: m_Name
       value: HUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 7985103789235598033, guid: 489d03fcbabb5074abc6779394e78d2a, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7985103789235598033, guid: 489d03fcbabb5074abc6779394e78d2a, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8636177606897954269, guid: 489d03fcbabb5074abc6779394e78d2a, type: 3}
       propertyPath: m_AnchorMax.x

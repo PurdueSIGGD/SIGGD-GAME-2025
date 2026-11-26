@@ -18,6 +18,8 @@ public class EnemyAnimator : MonoBehaviour
     private Vector3 boxCenter;
     [SerializeField] private DamageContext damageContext;
 
+    private bool hasHitThisLunge;
+
     [SerializeField]
     private Transform lookTargetTransform;
     [SerializeField]
@@ -40,6 +42,7 @@ public class EnemyAnimator : MonoBehaviour
     {
         boxHalfExtents = damageCollider.bounds.size * 0.5f;
         boxCenter = damageCollider.transform.TransformPoint(damageCollider.bounds.center);
+        damageCollider.enabled = false;
         if (aimTransform != null || forwardTransform != null)
             aimTransform.position = forwardTransform.position;
     }
@@ -153,7 +156,13 @@ public class EnemyAnimator : MonoBehaviour
     public void SetLungeModel()
     {
         PlayAttack();
+        hasHitThisLunge = false;
         damageCollider.enabled = true;
+    }
+
+    public void DisableDamage()
+    {
+        if (damageCollider != null) damageCollider.enabled = false;
     }
 
     void EnableAttack()
@@ -178,6 +187,9 @@ public class EnemyAnimator : MonoBehaviour
         if (hm != null)
         {
             if (other.CompareTag("Predator")) return;
+            if (damageCollider == null || !damageCollider.enabled || hasHitThisLunge) return;
+            hasHitThisLunge = true;
+            damageCollider.enabled = false;
             damageContext.attacker = gameObject;
             damageContext.victim = hm.gameObject;
             hm.TakeDamage(damageContext);
