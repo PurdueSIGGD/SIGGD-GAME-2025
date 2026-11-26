@@ -40,7 +40,9 @@ namespace SIGGD.Save.Modules
             cam.targetTexture = rt;
             Texture2D tex = new Texture2D(width, height, TextureFormat.RGB24, mipChain: false);
 
+            PixelUI.SetCameraEnabled(false); // keep the HUD out of save screenshots
             cam.Render();
+            PixelUI.SetCameraEnabled(true);
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
