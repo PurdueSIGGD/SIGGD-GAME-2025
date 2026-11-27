@@ -364,8 +364,10 @@ MonoBehaviour:
   enableWalljumpFatigue: 1
   clampWalljumpVelocity: 1
   leaningMagnitude: 1.25
-  grabRange: 3
+  grabRange: 3.5
   raycastRadius: 0.1
+  maxFloorGrabAngle: 50
+  floorGrabHeightMargin: 0.3
   handToPlayerDistance: 2.25
   reachingLeaningMagnitude: 0.5
   groundedBufferTime: 0.05
@@ -412,6 +414,7 @@ MonoBehaviour:
   footstepWaitCount: 5
   speedMultiplier: 0
   canMove: 1
+  sprintCarryTime: 0.2
 --- !u!114 &5638831800853894958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1236,11 +1239,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 386615957715104347, guid: 7bd825be611554127960116d5da99b42, type: 3}
       propertyPath: m_Size
-      value: 1
+      value: 0.632
       objectReference: {fileID: 0}
     - target: {fileID: 386615957715104347, guid: 7bd825be611554127960116d5da99b42, type: 3}
       propertyPath: m_Value
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 395092588017753937, guid: 7bd825be611554127960116d5da99b42, type: 3}
       propertyPath: m_Enabled
@@ -1624,7 +1627,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5526350285862674533, guid: 7bd825be611554127960116d5da99b42, type: 3}
       propertyPath: m_Size
-      value: 0.54846156
+      value: 0.24307692
       objectReference: {fileID: 0}
     - target: {fileID: 5526350285862674533, guid: 7bd825be611554127960116d5da99b42, type: 3}
       propertyPath: m_Value

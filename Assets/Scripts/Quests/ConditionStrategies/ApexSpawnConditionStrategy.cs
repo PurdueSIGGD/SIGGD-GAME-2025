@@ -1,33 +1,48 @@
 
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 
 /**
- * A TimerConditionStrategy evaluates to true when a certain duration has elapsed. This time can be
- * sped up, slowed down, skipped or reset based on game events. It also resets itself after being met,
- * allowing for repeated timed conditions.
+ * Timer that spawns the Apex. The first spawn comes a random time between minSpawnDelay and maxSpawnDelay
+ * after the scene loads. While an Apex is alive the timer is paused; once it despawns, a new random delay is
+ * picked and the timer starts again from zero.
  */
 [Serializable]
 public class ApexSpawnConditionStrategy : TimerConditionStrategy
 {
+    [Tooltip("Shortest wait before an Apex spawns, in seconds. Counts from scene load, then from each despawn.")]
+    public float minSpawnDelay = 240f;
+    [Tooltip("Longest wait before an Apex spawns, in seconds. Counts from scene load, then from each despawn.")]
+    public float maxSpawnDelay = 360f;
+
     private GameObject spawnedApex;
+    private bool apexWasAlive;
 
     protected override void OnInitialize()
     {
         base.OnInitialize();
         spawnedApex = null;
+        apexWasAlive = false;
+        PickSpawnDelay();
     }
 
     protected override void OnUpdate()
     {
         if (spawnedApex != null)
         {
+            apexWasAlive = true;
             Pause();
             ResetTimer();
         }
         else
         {
+            // The Apex just despawned (or died): wait a fresh random delay before the next one.
+            if (apexWasAlive)
+            {
+                apexWasAlive = false;
+                PickSpawnDelay();
+                ResetTimer();
+            }
             IsRunning = true;
         }
 
@@ -37,6 +52,11 @@ public class ApexSpawnConditionStrategy : TimerConditionStrategy
     public void SetSpawnedApex(GameObject apex)
     {
         spawnedApex = apex;
+    }
+
+    private void PickSpawnDelay()
+    {
+        duration = UnityEngine.Random.Range(minSpawnDelay, Mathf.Max(minSpawnDelay, maxSpawnDelay));
     }
 
     public override string ToString()

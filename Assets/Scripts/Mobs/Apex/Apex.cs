@@ -29,6 +29,8 @@ public class Apex : MobBrainBase
     [Tooltip("The Apex notices a player within this distance in any direction, even from behind.")]
     [SerializeField] private float closeNoticeDistance = 10f;
     [SerializeField] private Smell smell;
+    [Tooltip("Layers that block the Apex's line of sight to the player (terrain, rocks, buildings).")]
+    [SerializeField] private LayerMask sightBlockingMask = (1 << 0) | (1 << 7) | (1 << 8); // Default, Ground, Environment
 
     [SerializeField] private GameObject lungeModel;
 
@@ -86,6 +88,16 @@ public class Apex : MobBrainBase
     [SerializeField] private DamageContext attackContext;
     [Tooltip("Time to wait and mog at target before giving up attack, if attack cannot reach. Also how long the Apex waits when it cannot reach the spot it is investigating, before it goes back to roaming")]
     [SerializeField] private float findPathBuffer = 5f;
+    [Tooltip("Seconds without line of sight to its target before the Apex gives up a chase and roams.")]
+    [SerializeField] private float loseSightTime = 4f;
+
+    #endregion
+
+    #region Despawn Settings
+
+    [Header("Apex Despawn")]
+    [Tooltip("Seconds of uninterrupted roaming after which the Apex despawns, as long as the player can't see it.")]
+    [SerializeField] private float despawnAfterRoamTime = 60f;
 
     #endregion
 
@@ -127,6 +139,8 @@ public class Apex : MobBrainBase
     public DamageContext AttackContext => attackContext;
     /// <summary>How long the Apex waits at a spot it cannot get past before it goes back to roaming.</summary>
     public float FindPathBuffer => findPathBuffer;
+    /// <summary>Seconds without line of sight before a chase is given up.</summary>
+    public float LoseSightTime => loseSightTime;
 
     #endregion
 
@@ -138,6 +152,9 @@ public class Apex : MobBrainBase
     private Action onDespawn;
     private bool initialized;
     private NavMeshPath cachedPath;
+    private float roamingElapsed;
+    private Renderer[] renderers;
+    private readonly RaycastHit[] sightHits = new RaycastHit[16];
 
     #endregion
 
@@ -261,7 +278,13 @@ public class Apex : MobBrainBase
     {
         // A player this close is noticed whichever way the Apex is facing. Checked every frame: the smell
         // check only runs twice a second, which a walking Apex can outpace.
-        if (PlayerID.Instance != null && PlayerID.Instance.IsAlive
+        // The player is only (re)spotted with a clear line of sight: vision remembers the player for a while after
+        // losing them, and the close-notice and smell checks work through walls, so without this a player who broke
+        // line of sight would be re-spotted the moment a chase was given up.
+        bool playerInSight = PlayerID.Instance != null && PlayerID.Instance.IsAlive
+            && HasLineOfSightTo(PlayerID.Instance.transform);
+
+        if (playerInSight
             && Vector3.Distance(transform.position, PlayerID.Instance.transform.position) <= closeNoticeDistance)
         {
             ApexTarget closeTarget = PlayerID.Instance.GetComponent<ApexTarget>();
@@ -270,7 +293,7 @@ public class Apex : MobBrainBase
 
         if (perceptionManager != null)
         {
-            if (perceptionManager.CanSeePlayer && perceptionManager.PlayerTarget != null)
+            if (playerInSight && perceptionManager.CanSeePlayer && perceptionManager.PlayerTarget != null)
             {
                 ApexTarget target = perceptionManager.PlayerTarget.GetComponent<ApexTarget>();
                 if (target != null)
@@ -292,7 +315,7 @@ public class Apex : MobBrainBase
         }
         if (smell != null)
         {
-            if (smell.PlayerTarget != null)
+            if (playerInSight && smell.PlayerTarget != null)
             {
                 ApexTarget target = smell.PlayerTarget.GetComponent<ApexTarget>();
                 if (target != null)
@@ -387,6 +410,64 @@ public class Apex : MobBrainBase
             }
         }
         result = origin;
+        return false;
+    }
+
+    /// <summary>
+    /// True when nothing on <see cref="sightBlockingMask"/> lies between the Apex's head and <paramref name="target"/>.
+    /// Colliders belonging to the Apex or the target itself don't block.
+    /// </summary>
+    public bool HasLineOfSightTo(Transform target)
+    {
+        if (target == null) return false;
+        Vector3 eye = lineOfSight != null ? lineOfSight.transform.position : transform.position + Vector3.up * 2f;
+        Collider targetCollider = target.GetComponent<Collider>();
+        Vector3 aim = targetCollider != null ? targetCollider.bounds.center : target.position + Vector3.up;
+        return !IsSightBlocked(eye, aim, target);
+    }
+
+    /// <summary>
+    /// True when the Apex is on the player's screen and not hidden behind terrain or scenery.
+    /// </summary>
+    public bool IsSeenByPlayer()
+    {
+        if (PlayerID.Instance == null || !PlayerID.Instance.IsAlive) return false;
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+
+        renderers ??= GetComponentsInChildren<Renderer>(true);
+        bool hasBounds = false;
+        Bounds bounds = new Bounds(transform.position, Vector3.zero);
+        foreach (Renderer r in renderers)
+        {
+            if (r == null || !r.gameObject.activeInHierarchy) continue;
+            if (!hasBounds) { bounds = r.bounds; hasBounds = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        if (!hasBounds) bounds = new Bounds(transform.position + Vector3.up, Vector3.one * 2f);
+
+        if (!GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(cam), bounds)) return false;
+
+        // On screen: seen unless both the centre and the top of the Apex are hidden.
+        Vector3 from = cam.transform.position;
+        Vector3 top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+        return !IsSightBlocked(from, bounds.center, PlayerID.Instance.transform)
+            || !IsSightBlocked(from, top, PlayerID.Instance.transform);
+    }
+
+    private bool IsSightBlocked(Vector3 from, Vector3 to, Transform ignore)
+    {
+        Vector3 delta = to - from;
+        float dist = delta.magnitude;
+        if (dist < 0.01f) return false;
+        int count = Physics.RaycastNonAlloc(from, delta / dist, sightHits, dist, sightBlockingMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Transform hit = sightHits[i].collider.transform;
+            if (hit.IsChildOf(transform)) continue;
+            if (ignore != null && hit.IsChildOf(ignore)) continue;
+            return true;
+        }
         return false;
     }
 
@@ -496,6 +577,27 @@ public class Apex : MobBrainBase
     {
         base.Update();
         UpdateAnimParam();
+        UpdateDespawn();
+    }
+
+    /// <summary>
+    /// Despawns the Apex once it has roamed without interruption for <see cref="despawnAfterRoamTime"/> seconds
+    /// and the player can't see it. Any other state (investigating, chasing, attacking, waiting) resets the clock.
+    /// </summary>
+    private void UpdateDespawn()
+    {
+        if (stateMachine.CurrentState != roamingState)
+        {
+            roamingElapsed = 0f;
+            return;
+        }
+
+        roamingElapsed += Time.deltaTime;
+        if (roamingElapsed < despawnAfterRoamTime || IsSeenByPlayer()) return;
+
+        ApexLog($"Roamed for {roamingElapsed:F0} s unseen by the player, despawning.");
+        roamingElapsed = 0f;
+        Destroy(gameObject);
     }
 
     private void OnEnable()

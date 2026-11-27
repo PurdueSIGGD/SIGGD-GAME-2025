@@ -10,7 +10,7 @@ public class ShopKeeperInteract : MonoBehaviour, IInteractable<IInteractor>
     // For now the shopkeeper script is just opening the crafting menu since the shopkeeper
     // doesn't need to move (and I am unsure if it should also rotate to face the player or
     // if it stays completely stationary).
-    InteractableUI ui;
+    InteractableUI interactableUI;
     [SerializeField] private float lookSpeed = 5f;
 
     [Header("really important sliming out feature")]
@@ -39,11 +39,13 @@ public class ShopKeeperInteract : MonoBehaviour, IInteractable<IInteractor>
     public void OnHoverEnter(InteractableUI ui)
     {
         ui.ActivateUI(this);
+        interactableUI = ui;
     }                         
 
     public void OnHoverExit(InteractableUI ui)
     {
         ui.DeactivateUI();
+        interactableUI = null;
     }
 
     public void OnInteract(IInteractor interactor)
@@ -56,7 +58,7 @@ public class ShopKeeperInteract : MonoBehaviour, IInteractable<IInteractor>
         {
             Debug.Log("Shopkeeper: Player interacted with ShopKeeper while holding Music Box. Triggering slime out.");
             SlimeOutPlayer();
-            ui.DeactivateUI();
+            interactableUI.DeactivateUI();
             return;
         }
         
