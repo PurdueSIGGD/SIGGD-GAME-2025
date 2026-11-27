@@ -55,6 +55,10 @@ public class PlayerMovement : MonoBehaviour
     private int wasFalling;
     private int justJumped;
 
+    [SerializeField] private float sprintCarryTime = 0.2f;
+    private float sprintCarryTimer;
+    private PlayerStamina playerStamina;
+
     #endregion
 
     private void Start()
@@ -64,6 +68,7 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody>(); 
         rb = GetComponent<Rigidbody>();
         psm = PlayerID.Instance.stateMachine;
+        playerStamina = GetComponent<PlayerStamina>();
         speedMultiplier = 1f;
 
         footstepSprintWaitCount = 0;// use default footstep sound timing for sprinting
@@ -102,11 +107,13 @@ public class PlayerMovement : MonoBehaviour
     {
         ApplyGravity();
         UpdateFootstepSound();
+        UpdateSprintCarry();
         if (IsMoving && canMove)
         {
             Vector2 moveInput = PlayerInput.Instance.movementInput;
 
-            float speed = (isSprinting && !isFalling) ? moveData.sprintSpeed : moveData.walkSpeed;
+            bool useSprintSpeed = isSprinting || sprintCarryTimer > 0f;
+            float speed = useSprintSpeed ? moveData.sprintSpeed : moveData.walkSpeed;
             speed *= speedMultiplier;
             if (isCrouching == true) {
                 speed = moveData.crouchSpeed;
@@ -127,6 +134,25 @@ public class PlayerMovement : MonoBehaviour
             //rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             //rb.angularVelocity = new Vector3(0f, rb.angularVelocity.y, 0f);
         } */
+    }
+
+    private void UpdateSprintCarry()
+    {
+        bool sprintHeld = PlayerInput.Instance.sprintInput;
+        bool staminaBlocked = playerStamina != null && playerStamina.StaminaDisabled;
+
+        if (!sprintHeld || !IsMoving || IsClimbing || isCrouching || staminaBlocked)
+        {
+            sprintCarryTimer = 0f;
+        }
+        else if (isSprinting)
+        {
+            sprintCarryTimer = sprintCarryTime;
+        }
+        else if (isGrounded)
+        {
+            sprintCarryTimer -= Time.fixedDeltaTime;
+        }
     }
 
     #region State Methods

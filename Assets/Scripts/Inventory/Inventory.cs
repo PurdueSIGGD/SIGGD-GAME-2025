@@ -102,7 +102,7 @@ public class Inventory : Singleton<Inventory>, IInventory
 
         int currentPos = occupied.IndexOf(selected);
         if (currentPos == -1) currentPos = 0;
-        int dir = scrollValue > 0 ? 1 : -1;
+        int dir = scrollValue > 0 ? -1 : 1;
         int nextPos = (currentPos + dir + occupied.Count) % occupied.Count;
         int nextIndex = occupied[nextPos];
 
