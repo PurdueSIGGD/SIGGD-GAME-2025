@@ -33,6 +33,8 @@ public class ClimbHands : MonoBehaviour
     [SerializeField] [Range(0f, 1f)] private float reachHorizontalOffset = 0.5f;
     [SerializeField] private float reachMagnitude = 5f;
 
+    [SerializeField] [Range(0.5f, 1f)] private float maxReachFraction = 0.85f;
+
     [Header("Hidden Delay")]
     [Tooltip("After this amount of time, the hands disappear when you exit climbing mode.")]
     [SerializeField] private float hiddenDisappearDelay = 3f;
@@ -104,6 +106,9 @@ public class ClimbHands : MonoBehaviour
                 }
 
 
+                // keep the target inside the arm's reach so Two Bone IK bends the elbow instead of locking it straight
+                targetHandPosition = ClampToArmReach(i, targetHandPosition);
+
                 ht.position = Vector3.Lerp(ht.position, targetHandPosition, Time.deltaTime * interpSpeed);
                 ht.rotation = Quaternion.Lerp(ht.rotation, targetHandRotation, Time.deltaTime * interpSpeed);
 
@@ -125,5 +130,25 @@ public class ClimbHands : MonoBehaviour
 
             }
         }
+    }
+
+    private Vector3 ClampToArmReach(int armIndex, Vector3 targetPosition)
+    {
+        if (armRoots == null || armIndex >= armRoots.Length || armRoots[armIndex] == null) return targetPosition;
+
+        Transform upperArm = armRoots[armIndex];
+        if (upperArm.childCount == 0) return targetPosition;
+        Transform lowerArm = upperArm.GetChild(0);
+        if (lowerArm.childCount == 0) return targetPosition;
+        Transform hand = lowerArm.GetChild(0);
+
+        float armLength = Vector3.Distance(upperArm.position, lowerArm.position)
+                        + Vector3.Distance(lowerArm.position, hand.position);
+        float maxReach = armLength * maxReachFraction;
+
+        Vector3 fromShoulder = targetPosition - upperArm.position;
+        if (fromShoulder.sqrMagnitude <= maxReach * maxReach) return targetPosition;
+
+        return upperArm.position + fromShoulder.normalized * maxReach;
     }
 }
