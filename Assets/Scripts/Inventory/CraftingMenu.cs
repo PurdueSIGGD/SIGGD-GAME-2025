@@ -155,8 +155,8 @@ public class CraftingMenu : Singleton<CraftingMenu>
         ItemInfo.ItemName.OrangeMushroom => "Orange Mushroom",
         ItemInfo.ItemName.PurpleMushroom => "Purple Mushroom",
         ItemInfo.ItemName.Bait => "Bait",
-        ItemInfo.ItemName.LongLastingBait => "Chewy Bait",
-        ItemInfo.ItemName.LongDistanceBait => "Enticing Bait",
+        ItemInfo.ItemName.ChewyBait => "Chewy Bait",
+        ItemInfo.ItemName.EnticingBait => "Enticing Bait",
         ItemInfo.ItemName.StunTrap => "Bouncy Trap",
         ItemInfo.ItemName.LogTrap => "Log Bridge",
         _ => itemName.ToString()

@@ -21,7 +21,7 @@ public class ItemInfo : ScriptableObject
     };
 
     public enum ItemName { // All possible names of items
-        Spear,
+        Binoculars,
         Rock,
         RockSpear,
         StunTrap,
@@ -38,8 +38,8 @@ public class ItemInfo : ScriptableObject
         DarkPurpleMushroom,
         OrangeMushroom,
         Bait,
-        LongLastingBait,
-        LongDistanceBait,
+        ChewyBait,
+        EnticingBait,
         MusicBox,
         BlueMushroom,
         YellowMushroom,

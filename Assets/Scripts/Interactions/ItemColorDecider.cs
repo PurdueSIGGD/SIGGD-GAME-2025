@@ -97,12 +97,12 @@ public class ItemColorDecider : MonoBehaviour
                 Debug.Log("ItemColorDecider: applied default bait material");
                 break;
 
-            case ItemInfo.ItemName.LongDistanceBait:
+            case ItemInfo.ItemName.EnticingBait:
                 if (Material2 != null) cachedRenderer.material = Material2;
                 Debug.Log("ItemColorDecider: applied long distance bait material");
                 break;
 
-            case ItemInfo.ItemName.LongLastingBait:
+            case ItemInfo.ItemName.ChewyBait:
                 if (Material3 != null) cachedRenderer.material = Material3;
                 Debug.Log("ItemColorDecider: applied long lasting bait material");
                 break;

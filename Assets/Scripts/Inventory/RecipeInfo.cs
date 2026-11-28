@@ -10,7 +10,7 @@ public class RecipeInfo : Singleton<RecipeInfo> {
     // No, these combos don't really make any sense.
     private Dictionary<(ItemName, ItemName), ItemName> recipeBook = new() // dictionary containing all possible crafting combos
     {
-        { (ItemName.Spear, ItemName.Rock), ItemName.RockSpear },
+        { (ItemName.Binoculars, ItemName.Rock), ItemName.RockSpear },
         { (ItemName.RockSpear, ItemName.RockSpear), ItemName.Empty },
     };
 

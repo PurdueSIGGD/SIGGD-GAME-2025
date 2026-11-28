@@ -33,7 +33,18 @@ public class SceneFader : Singleton<SceneFader>
 
     void Start()
     {
+        if (HasFadeImage()) StretchToFullScreen(fadeImage.rectTransform);
         SetAlpha(0f);
+    }
+
+    static void StretchToFullScreen(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(8f, 8f);
+        rt.localScale = Vector3.one;
     }
 
     private void Update()
