@@ -8,6 +8,7 @@ public class CreditScroller : MonoBehaviour
 {
     [SerializeField] float scrollSpeed = 20f;
     [SerializeField] RectTransform rect;
+    [SerializeField] float endHeight = 23500f;
 
     [SerializeField] private CanvasGroup skipButton;
 
@@ -31,9 +32,11 @@ public class CreditScroller : MonoBehaviour
             ShowSkipButton();
         }
 
-        rect.position = new Vector3(rect.position.x, rect.position.y + scrollSpeed * Time.deltaTime, rect.position.z);
+        Vector2 pos = rect.anchoredPosition;
+        pos.y += scrollSpeed * Time.deltaTime;
+        rect.anchoredPosition = pos;
 
-        if (rect.position.y > 23500f)
+        if (pos.y > endHeight)
         {
             SceneManager.LoadScene("Main Menu");
         }

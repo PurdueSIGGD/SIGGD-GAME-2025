@@ -53,7 +53,7 @@ public class UISlot : MonoBehaviour
         {
             //if (!textDisplay) textDisplay = GetComponentInChildren<TextMeshProUGUI>(); // double check
             //textDisplay.text = itemInfo.name + "(" + count + ")";
-            if (textDisplay) textDisplay.text = count.ToString();
+            if (textDisplay) textDisplay.text = count > 1 ? "x" + count : "";
             if (imageDisplay)
             {
                 imageDisplay.sprite = itemInfo.itemImage;

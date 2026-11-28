@@ -7,8 +7,8 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>
-/// Full-screen tutorial pop-up. Freezes the game (time scale 0, player input off, cursor free)
-/// while it is open and restores everything when the player presses Close.
+/// Full-screen tutorial pop-up. The game keeps running underneath; while it is open the player's
+/// controls are held and the cursor is freed, and both are restored when the player presses Close.
 /// </summary>
 /// <remarks>
 /// Lives on the TutorialPopup prefab. <see cref="TutorialTrigger"/> spawns one on demand when the
@@ -29,7 +29,6 @@ public class TutorialPopup : MonoBehaviour
 
     private readonly Queue<(string title, string body)> pending = new();
     private bool isShowing;
-    private float previousTimeScale = 1f;
     private CursorLockMode previousLockState;
     private bool previousCursorVisible;
 
@@ -111,11 +110,9 @@ public class TutorialPopup : MonoBehaviour
 
     private void Freeze()
     {
-        previousTimeScale = Time.timeScale;
         previousLockState = Cursor.lockState;
         previousCursorVisible = Cursor.visible;
 
-        Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.Confined;
         Cursor.visible = true;
         if (PlayerInput.Instance != null) PlayerInput.Instance.DebugToggleInput(true);
@@ -124,7 +121,6 @@ public class TutorialPopup : MonoBehaviour
 
     private void Unfreeze()
     {
-        Time.timeScale = previousTimeScale;
         Cursor.lockState = previousLockState;
         Cursor.visible = previousCursorVisible;
         if (PlayerInput.Instance != null) PlayerInput.Instance.DebugToggleInput(false);

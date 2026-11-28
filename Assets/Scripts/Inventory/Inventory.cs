@@ -722,10 +722,9 @@ public class Inventory : Singleton<Inventory>, IInventory
                     allSlots[i].SetColor(Color.white);
                 }
 
-                // Re-pack if either side of the swap was a hotbar slot
-                bool hotbarTouched = index < HotBarLength || swapSelection < HotBarLength;
+                // No PackHotbar here: the player picked this exact hotbar slot, so keep the item
+                // where they put it. (Packing used to shove it to the rightmost free slot.)
                 swapSelection = -1;
-                if (hotbarTouched) PackHotbar();
                 OnHotbarContentsChanged?.Invoke();
             }
         }
