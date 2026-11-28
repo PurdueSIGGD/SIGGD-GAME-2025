@@ -240,9 +240,20 @@ public class PlayerStateMachine : MonoBehaviour
 
     #region Attack Methods
 
+    public int ActionPressCount { get; private set; }
+    private int consumedActionPress;
+
+    public bool ConsumeActionPress()
+    {
+        if (consumedActionPress == ActionPressCount) return false;
+        consumedActionPress = ActionPressCount;
+        return true;
+    }
+
     public void TriggerAction(InputAction.CallbackContext context)
     {
         if (context.phase != InputActionPhase.Performed) return;
+        ActionPressCount++;
         animator.SetBool(Animator.StringToHash("isPerformingAction"), true);
     }
 

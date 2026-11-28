@@ -10,6 +10,13 @@ public class PlayerItemActionState : StateMachineBehaviour
         base.OnStateEnter(animator, stateInfo, layerIndex);
         playerStateMachine = PlayerID.Instance.stateMachine;
 
+        if (!playerStateMachine.ConsumeActionPress())
+        {
+            playerActionStrategy = null;
+            playerStateMachine.animator.SetBool(Animator.StringToHash("isPerformingAction"), false);
+            return;
+        }
+
         var currentItem = playerStateMachine.GetEquippedItem();
 
         playerActionStrategy = currentItem != null ? currentItem.playerActionStrategy : null;
@@ -19,7 +26,7 @@ public class PlayerItemActionState : StateMachineBehaviour
         }
 
         playerActionStrategy?.Enter();
-        if (currentItem.itemType != ItemInfo.ItemType.Empty)
+        if (currentItem != null && currentItem.itemType != ItemInfo.ItemType.Empty)
         {
             PlayerID.Instance.playerHUD.TriggerHUDEvent();
         }

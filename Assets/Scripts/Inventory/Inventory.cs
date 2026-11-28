@@ -409,6 +409,7 @@ public class Inventory : Singleton<Inventory>, IInventory
     /// </summary>
     public void Decrement()
     {
+        if (allSlots[selected].count <= 0) return;
         allSlots[selected].count--;
         Debug.Log("Used " + allSlots[selected].itemInfo.itemName + ", " + allSlots[selected].count + " remaining");
         if (allSlots[selected].count == 0)
@@ -416,7 +417,6 @@ public class Inventory : Singleton<Inventory>, IInventory
             allSlots[selected].itemInfo = itemInfos[ItemInfo.ItemName.Empty.ToString()];
         }
         allSlots[selected].UpdateSlot();
-        PackHotbar();
         Reselect();
         OnHotbarContentsChanged?.Invoke();
     }
