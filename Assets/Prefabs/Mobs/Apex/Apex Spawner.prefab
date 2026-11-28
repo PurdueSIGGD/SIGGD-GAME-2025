@@ -149,6 +149,9 @@ MonoBehaviour:
   - {fileID: 585044156387445218}
   - {fileID: 1138363841046520995}
   minimumSpawnDistance: 50
+  spawnSnapRadius: 10
+  targetSnapRadius: 15
+  groundProbeDistance: 50
   apexPrefab: {fileID: 6906967935226233989, guid: 0b3def44900d5484ea1a5c9b67e202bc, type: 3}
   questEventBroadcaster: {fileID: 474820382325767586}
 --- !u!114 &474820382325767586
@@ -176,6 +179,8 @@ MonoBehaviour:
         timeScale: 1
         pauseOnComplete: 0
         singleUse: 0
+        minSpawnDelay: 240
+        maxSpawnDelay: 360
 --- !u!114 &7010719076726088822
 MonoBehaviour:
   m_ObjectHideFlags: 0

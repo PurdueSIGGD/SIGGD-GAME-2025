@@ -199,6 +199,9 @@ MonoBehaviour:
   perceptionManager: {fileID: 5976809616658123427}
   closeNoticeDistance: 10
   smell: {fileID: 5951891855327937426}
+  sightBlockingMask:
+    serializedVersion: 2
+    m_Bits: 385
   lungeModel: {fileID: 9162440711439567247}
   approachSpeedMulti: 1
   roamSpeedMulti: 0.6
@@ -225,6 +228,8 @@ MonoBehaviour:
     amount: 0
     xxtraContext: 
   findPathBuffer: 5
+  loseSightTime: 4
+  despawnAfterRoamTime: 60
   debugLogs: 1
 --- !u!195 &3654695270874870991
 NavMeshAgent:
