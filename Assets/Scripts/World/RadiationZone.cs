@@ -4,36 +4,19 @@ public class RadiationZone : MonoBehaviour
 {
     [SerializeField] int zoneLevel = 0; // 0 is least dangerous, 4 is most
 
-    [HideInInspector]
-    public RadioactiveVFXManager radioactiveVFXManager;
-
-    private void Start()
-    {
-        radioactiveVFXManager = RadioactiveVFXManager.Instance;
-    }
+    public int ZoneLevel => zoneLevel;
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
         {
-            PlayerRadiation playerRadiation = (PlayerRadiation) other.gameObject.GetComponent<PlayerRadiation>();
-            playerRadiation.InRadiation = true;
-            playerRadiation.RadiationZoneLevel = zoneLevel;
+            PlayerRadiation playerRadiation = other.gameObject.GetComponent<PlayerRadiation>();
+            if (playerRadiation == null) return;
+            playerRadiation.EnterZone(this);
 
             Debug.Log("player entered radiation zone");
 
-
-            // If Radiation VFX container active and if the timer to deactivate the container is running, cancel
-            if (radioactiveVFXManager.disableVFXCoroutine != null)
-            {
-                radioactiveVFXManager.CancelStop();
-            } else
-            {
-                // Initialize VFX for the first time
-                radioactiveVFXManager.Init();
-            }
-
-
+            RadioactiveVFXManager.Instance?.Init();
         }
     }
 
@@ -41,9 +24,17 @@ public class RadiationZone : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            other.gameObject.GetComponent<PlayerRadiation>().InRadiation = false;
+            PlayerRadiation playerRadiation = other.gameObject.GetComponent<PlayerRadiation>();
+            if (playerRadiation == null) return;
+            playerRadiation.ExitZone(this);
             Debug.Log("player left radiation zone");
         }
+    }
+
+    private void OnDisable()
+    {
+        PlayerRadiation playerRadiation = PlayerID.Instance != null ? PlayerID.Instance.GetComponent<PlayerRadiation>() : null;
+        playerRadiation?.ExitZone(this);
     }
 
     void OnDrawGizmos() // for editor visibility

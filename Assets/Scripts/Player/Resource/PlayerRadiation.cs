@@ -3,6 +3,7 @@ using FMODUnity;
 using SIGGD.Save;
 using SIGGD.Save.Modules;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -41,6 +42,29 @@ public class PlayerRadiation : MonoBehaviour
     {
         get => radiationZoneLevel;
         set => radiationZoneLevel = value;
+    }
+
+    private readonly HashSet<RadiationZone> activeZones = new HashSet<RadiationZone>();
+
+    public void EnterZone(RadiationZone zone)
+    {
+        activeZones.Add(zone);
+        RefreshZones();
+    }
+
+    public void ExitZone(RadiationZone zone)
+    {
+        if (activeZones.Remove(zone)) RefreshZones();
+    }
+
+    private void RefreshZones()
+    {
+        activeZones.RemoveWhere(z => z == null);
+        inRadiation = activeZones.Count > 0;
+        if (!inRadiation) return; // keep the last level so decay uses it
+        int level = 0;
+        foreach (var z in activeZones) level = Mathf.Max(level, z.ZoneLevel);
+        radiationZoneLevel = level;
     }
 
     private bool inRadiationNoDamage = false;
