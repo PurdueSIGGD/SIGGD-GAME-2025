@@ -47,6 +47,12 @@ public class ApexChasingState : IMobState
 
     public void Enter()
     {
+        // Coming back from a lunge: AttackingState's Exit just set PEACEFUL, so claim the chase again
+        if (chasingPlayer && target != null && PlayerID.Instance.IsAlive)
+        {
+            GameStateManager.Instance.attemptSetState(GameStateManager.GameState.PURSUED_BY_APEX, apex.gameObject);
+        }
+
         if (target != null)
         {
             if (apex.HasLineOfSightTo(target.transform))

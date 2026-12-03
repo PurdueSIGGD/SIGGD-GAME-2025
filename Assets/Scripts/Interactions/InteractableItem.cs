@@ -66,6 +66,7 @@ public class InteractableItem : MonoBehaviour, IInteractable<IInteractor>
             if (IsMusicBoxPickup)
             {
                 SaveManager.Instance?.Get<SceneItemsModule>()?.MarkMusicBoxCollected(itemInfo.itemName.ToString());
+                SIGGD.Achievements.AchievementProgress.CheckMusicBoxes();
                 // Forced save, so the pickup and the box in the inventory reach disk together even if the
                 // player is being pursued or dies right after
                 SaveManager.Instance?.SaveGameplay(SaveTrigger.SceneExit);

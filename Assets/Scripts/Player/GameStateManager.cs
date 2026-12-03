@@ -3,6 +3,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameStateManager : Singleton<GameStateManager>
 {
@@ -20,6 +21,45 @@ public class GameStateManager : Singleton<GameStateManager>
     {
         DontDestroyOnLoad(gameObject);
         base.Awake();
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    // Pursuers from the old scene were destroyed without leaving their chase state, so they would keep the
+    // player PURSUED (and the combat music on) forever.
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        GameState prevState = currentState;
+        PrunePursuers();
+        NotifyIfChanged(prevState);
+    }
+
+    /// <summary>
+    /// Drops pursuers that were destroyed without calling PEACEFUL, and goes PEACEFUL if none are left.
+    /// </summary>
+    private void PrunePursuers()
+    {
+        pursuersList.RemoveWhere(p => p == null);
+        if (pursuersList.Count == 0)
+        {
+            currentState = GameState.PEACEFUL;
+        }
+    }
+
+    private void NotifyIfChanged(GameState prevState)
+    {
+        if (currentState != prevState && MusicManager.Instance != null)
+        {
+            MusicManager.Instance.GameStateChanged();
+        }
     }
 
     public GameState getGameState()
@@ -44,6 +84,7 @@ public class GameStateManager : Singleton<GameStateManager>
     public bool attemptSetState(GameState state, GameObject initiator)
     {
         GameState prevState = currentState;
+        pursuersList.RemoveWhere(p => p == null);
         // A way to keep track of all the pursuers
 
         switch (state)
@@ -95,11 +136,13 @@ public class GameStateManager : Singleton<GameStateManager>
                 break;
         }
 
-        if (currentState != prevState)
+        // the only pursuers left may have been destroyed without leaving their chase state
+        if (pursuersList.Count == 0)
         {
-            Debug.Log("game states are changing???");
-            MusicManager.Instance.GameStateChanged();
+            currentState = GameState.PEACEFUL;
         }
+
+        NotifyIfChanged(prevState);
 
         return true;
     }

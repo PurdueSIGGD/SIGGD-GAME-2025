@@ -6,6 +6,7 @@ public class GreenMushroomItemAction : IPlayerActionStrategy
     protected override void OnEnter()
     {
         base.OnEnter();
+        SIGGD.Achievements.AchievementProgress.RecordMushroomEaten("Green");
         Inventory.Instance.Decrement();
         AudioManager.Instance.PlayOneShotNoAsync(eatSound, PlayerID.Instance.gameObject.transform.position);
         DamageContext poisonContext = new DamageContext();

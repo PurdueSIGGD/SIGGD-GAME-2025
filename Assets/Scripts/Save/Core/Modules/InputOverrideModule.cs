@@ -27,15 +27,34 @@ namespace SIGGD.Save.Modules
         private InputActionAsset FindAsset()
         {
             if (_asset != null) return _asset;
+            // PlayerInput makes its own runtime copy with the same name; skip it so we always read and
+            // write the project asset that the settings menu rebinds.
+            var runtimeCopy = PlayerInput.Instance != null ? PlayerInput.Instance.RuntimeAsset : null;
             foreach (var asset in Resources.FindObjectsOfTypeAll<InputActionAsset>())
             {
-                if (asset.name == "PlayerInputActions")
+                if (asset.name == "PlayerInputActions" && asset != runtimeCopy)
                 {
                     _asset = asset;
+                    // In a build the asset may not be loaded yet when settings first load at boot,
+                    // so apply the saved overrides the first time we find it.
+                    if (!string.IsNullOrEmpty(OverridesJson))
+                        _asset.LoadBindingOverridesFromJson(OverridesJson);
                     break;
                 }
             }
             return _asset;
+        }
+
+        /// <summary>
+        /// Point the module at the asset the settings menu actually rebinds (called by each
+        /// <c>InputRebinder</c>), so a same-named runtime copy can never be picked by mistake.
+        /// </summary>
+        public void UseAsset(InputActionAsset asset)
+        {
+            if (asset == null || asset == _asset) return;
+            _asset = asset;
+            if (!string.IsNullOrEmpty(OverridesJson))
+                _asset.LoadBindingOverridesFromJson(OverridesJson);
         }
 
         public void Capture()

@@ -20,6 +20,8 @@ public class InputRebinder : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        SaveManager.Instance?.Get<SIGGD.Save.Modules.InputOverrideModule>()?.UseAsset(actionRef.asset);
+
         button = GetComponent<Button>();
         text = transform.GetChild(0).gameObject.GetComponent<TMP_Text>();
         text.text = GetActionString();
@@ -50,6 +52,10 @@ public class InputRebinder : MonoBehaviour
                 listening = false;
                 text.text = GetActionString();
                 button.interactable = true;
+
+                // Gameplay reads a separate copy of these actions, so push the new binding to it too.
+                if (PlayerInput.Instance != null)
+                    PlayerInput.Instance.LoadBindingOverrides(actionRef.asset.SaveBindingOverridesAsJson());
 
                 SaveManager.Instance?.SaveSettings();
 

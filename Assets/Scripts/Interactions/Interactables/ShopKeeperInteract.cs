@@ -50,7 +50,7 @@ public class ShopKeeperInteract : MonoBehaviour, IInteractable<IInteractor>
 
     public void OnInteract(IInteractor interactor)
     {
-        if (PlayerID.Instance.stateMachine.GetEquippedItem()?.itemName == ItemInfo.ItemName.MusicBox || 
+        if (PlayerID.Instance.stateMachine.GetEquippedItem()?.itemName == ItemInfo.ItemName.MusicBox1 || 
             PlayerID.Instance.stateMachine.GetEquippedItem()?.itemName == ItemInfo.ItemName.MusicBox2 ||
             PlayerID.Instance.stateMachine.GetEquippedItem()?.itemName == ItemInfo.ItemName.MusicBox3 ||
             PlayerID.Instance.stateMachine.GetEquippedItem()?.itemName == ItemInfo.ItemName.MusicBox4 ||

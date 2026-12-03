@@ -26,6 +26,7 @@ public class ClimbingGlovesInteract : MonoBehaviour, IInteractable<IInteractor>
         Debug.Log("Picked up climbing gloves");
         var player = SaveManager.Instance?.Get<PlayerModule>();
         if (player != null) player.HasGloves = true;
+        SIGGD.Achievements.AchievementManager.Unlock(SIGGD.Achievements.AchievementIds.GlovesAcquired);
         AudioManager.Instance.PlayOneShotNoAsync(InteractableItem.itemPickupSound, PlayerID.Instance.gameObject.transform.position);
         Destroy(this.gameObject);
     }

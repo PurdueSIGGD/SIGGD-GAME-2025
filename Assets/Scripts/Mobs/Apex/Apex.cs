@@ -361,8 +361,9 @@ public class Apex : MobBrainBase
         ApexLog($"Initialized. Approaching alert position {targetPosition}.");
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
         onDespawn?.Invoke();
     }
 

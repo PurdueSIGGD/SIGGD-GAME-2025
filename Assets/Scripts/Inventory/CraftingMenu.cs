@@ -157,8 +157,8 @@ public class CraftingMenu : Singleton<CraftingMenu>
         ItemInfo.ItemName.Bait => "Bait",
         ItemInfo.ItemName.ChewyBait => "Chewy Bait",
         ItemInfo.ItemName.EnticingBait => "Enticing Bait",
-        ItemInfo.ItemName.StunTrap => "Bouncy Trap",
-        ItemInfo.ItemName.LogTrap => "Log Bridge",
+        ItemInfo.ItemName.BouncyPad => "Bouncy Pad",
+        ItemInfo.ItemName.LogBridge => "Log Bridge",
         _ => itemName.ToString()
     };
 

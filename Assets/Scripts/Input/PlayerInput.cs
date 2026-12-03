@@ -27,6 +27,9 @@ public class PlayerInput : Singleton<PlayerInput>
     public event Action<InputAction.CallbackContext> OnAction = delegate { };
 
 
+    /// <summary>The runtime copy of the actions this player reads input from (not the project asset).</summary>
+    public InputActionAsset RuntimeAsset => inputActions?.asset;
+
     public void LoadBindingOverrides(string overrides)
     {
         inputActions.LoadBindingOverridesFromJson(overrides);
@@ -39,6 +42,10 @@ public class PlayerInput : Singleton<PlayerInput>
         Debug.Log("I, PlayerInput.cs, hereby declare myself AWAKE!!!");
 
         inputActions = new PlayerInputActions();
+        // new PlayerInputActions() builds its own copy of the actions, separate from the asset the settings
+        // menu rebinds, so the saved rebinds have to be copied onto it or they never take effect in game.
+        string overrides = SIGGD.Save.SaveManager.Instance?.Get<SIGGD.Save.Modules.InputOverrideModule>()?.OverridesJson;
+        if (!string.IsNullOrEmpty(overrides)) inputActions.LoadBindingOverridesFromJson(overrides);
         // inputActions.LoadBindingOverridesFromJson(inputActions.asset.SaveBindingOverridesAsJson());
 
         // InputOverrideSaveModule.ApplyOverrides(inputActions);

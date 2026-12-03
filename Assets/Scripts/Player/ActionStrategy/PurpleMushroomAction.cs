@@ -7,6 +7,7 @@ public class PurpleMushroomItemAction : IPlayerActionStrategy
     protected override void OnEnter()
     {
         base.OnEnter();
+        SIGGD.Achievements.AchievementProgress.RecordMushroomEaten("Purple");
         Inventory.Instance.Decrement();
         AudioManager.Instance.PlayOneShotNoAsync(eatSound, PlayerID.Instance.gameObject.transform.position);
         GameObject player = PlayerID.Instance.gameObject;

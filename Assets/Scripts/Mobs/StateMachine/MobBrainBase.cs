@@ -163,6 +163,17 @@ namespace SIGGD.Mobs.StateMachine
             }
         }
 
+        // A mob destroyed mid-chase (despawn, death, scene unload) never runs its state's Exit, so it would
+        // stay in the pursuers list and keep the player in combat.
+        protected virtual void OnDestroy()
+        {
+            // only if it is a pursuer: the PEACEFUL path also checks PlayerID, which may already be gone on unload
+            if (GameStateManager.Instance != null && GameStateManager.Instance.pursuersList.Contains(gameObject))
+            {
+                GameStateManager.Instance.attemptSetState(GameStateManager.GameState.PEACEFUL, gameObject);
+            }
+        }
+
         protected virtual void OnDrawGizmos()
         {
 #if UNITY_EDITOR

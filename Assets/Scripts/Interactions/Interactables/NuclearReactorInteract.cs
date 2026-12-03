@@ -286,6 +286,9 @@ public class NuclearReactorInteract : MonoBehaviour, IInteractable<IInteractor>
         AudioManager.Instance.PlayOneShotNoAsync(RadioDestroyed, listenerPos);
         yield return new WaitForSeconds(waitBeforeCredits);
 
+        // The radio log has finished: the player has destroyed their recorder.
+        SIGGD.Achievements.AchievementManager.Unlock(SIGGD.Achievements.AchievementIds.CompleteGame);
+
         Debug.Log("[BossSequence] Loading the credits.");
         // keep the ending track playing through the scene change, in place of the credits scene's own music
         if (MusicManager.Instance != null) MusicManager.Instance.KeepTrackThroughNextSceneLoad();

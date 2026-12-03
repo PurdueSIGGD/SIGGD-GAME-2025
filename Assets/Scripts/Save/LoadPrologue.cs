@@ -12,6 +12,8 @@ public class LoadPrologue : MonoBehaviour
 
     void Start()
     {
+        SIGGD.Achievements.AchievementManager.Unlock(SIGGD.Achievements.AchievementIds.StartGame);
+
         var progress = SaveManager.Instance?.Get<GameProgressModule>();
         if (progress != null && progress.HasCompletedPrologue)
         {

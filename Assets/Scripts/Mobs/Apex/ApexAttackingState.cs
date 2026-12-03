@@ -48,6 +48,12 @@ public class ApexAttackingState : IMobState
             agent.ResetPath();
         }
         hasAttacked = false;
+
+        // Chasing's Exit just set PEACEFUL; a lunge at the player is still the chase, so keep the combat music on
+        if (target != null && target.gameObject == PlayerID.Instance.gameObject && PlayerID.Instance.IsAlive)
+        {
+            GameStateManager.Instance.attemptSetState(GameStateManager.GameState.PURSUED_BY_APEX, apex.gameObject);
+        }
         apex.ApexLog($"Entering AttackingState — target '{(target != null ? target.gameObject.name : "null")}' at {killPosition}.");
     }
 
@@ -135,6 +141,8 @@ public class ApexAttackingState : IMobState
         rb.useGravity = false;
         apex.SetAttacking(false);
         ReturnToNavMesh();
+        // ChasingState.Enter sets it again if the Apex goes back to chasing the player
+        GameStateManager.Instance.attemptSetState(GameStateManager.GameState.PEACEFUL, apex.gameObject);
         apex.ApexLog("Exiting AttackingState.");
 
     }

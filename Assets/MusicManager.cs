@@ -38,6 +38,14 @@ public class MusicManager : Singleton<MusicManager>
     // set this to true whenever the player gets into combat
     private bool inCombat = false;
 
+    [Header("Seconds the combat layer keeps playing after combat ends, so a quick drop and re-enter of combat " +
+            "(e.g. a hyena switching from chase to attack) doesn't fade it out and back in")]
+    [SerializeField] private float combatEndGrace = 2f;
+
+    // the combat layer's target: true = faded in (or fading in), false = faded out (or fading out)
+    private bool combatMusicOn;
+    private Coroutine combatOffDelayRoutine;
+
 
     protected override void Awake()
     {
@@ -108,6 +116,7 @@ public class MusicManager : Singleton<MusicManager>
         // stopped (replaced by SetCurTrack, the init music, a cassette...) would otherwise keep playing
         // forever and stack with the next scene's music.
         StopAllMusic();
+        ResetCombatMusic();
         curMusicState = MusicCycleState.Stopped;
     }
 
@@ -300,17 +309,32 @@ public class MusicManager : Singleton<MusicManager>
     }
 
     /// <summary>
-    /// Fades in/out the combat part of the curTrack
+    /// Fades the combat layer of the curTrack in (on) or out (off). Calling it again with the same value does
+    /// nothing, so callers can report the combat state as often as they like. Turning it off waits
+    /// combatEndGrace seconds first, and turning it back on during that wait cancels the fade out.
     /// </summary>
-    public void ToggleComabatVolume()
+    public void SetCombatMusic(bool on)
     {
-        Debug.Log("Combat volume toggled");
-        if (activeFadeRoutine != null)
-        {
-            StopCoroutine(activeFadeRoutine);
-        }
+        // a scene unload or app quit can report combat ending after this object is disabled
+        if (!isActiveAndEnabled) return;
 
-        activeFadeRoutine = StartCoroutine(FadeCombatVolume());
+        if (on)
+        {
+            if (combatOffDelayRoutine != null)
+            {
+                StopCoroutine(combatOffDelayRoutine);
+                combatOffDelayRoutine = null;
+            }
+            if (!combatMusicOn)
+            {
+                combatMusicOn = true;
+                StartCombatFade(true);
+            }
+        }
+        else if (combatMusicOn && combatOffDelayRoutine == null)
+        {
+            combatOffDelayRoutine = StartCoroutine(CombatOffAfterGrace());
+        }
     }
     
     /// <summary>
@@ -366,11 +390,52 @@ public class MusicManager : Singleton<MusicManager>
         }
     }
 
-    private IEnumerator FadeCombatVolume()
+    private IEnumerator CombatOffAfterGrace()
+    {
+        yield return new WaitForSeconds(combatEndGrace);
+        combatOffDelayRoutine = null;
+        combatMusicOn = false;
+        StartCombatFade(false);
+    }
+
+    private void StartCombatFade(bool fadeIn)
+    {
+        Debug.Log("Combat music " + (fadeIn ? "on" : "off"));
+        if (activeFadeRoutine != null)
+        {
+            StopCoroutine(activeFadeRoutine);
+        }
+        activeFadeRoutine = StartCoroutine(FadeCombatVolume(fadeIn));
+    }
+
+    /// <summary>
+    /// Cuts the combat layer to silent with no fade. Used on scene load, where the old scene's combat is over.
+    /// </summary>
+    private void ResetCombatMusic()
+    {
+        if (combatOffDelayRoutine != null)
+        {
+            StopCoroutine(combatOffDelayRoutine);
+            combatOffDelayRoutine = null;
+        }
+        if (activeFadeRoutine != null)
+        {
+            StopCoroutine(activeFadeRoutine);
+            activeFadeRoutine = null;
+        }
+        combatMusicOn = false;
+        RuntimeManager.StudioSystem.setParameterByName("Combat Track Volume", 0);
+    }
+
+    // Fades toward the given target, starting from wherever the parameter is now. It used to pick the direction
+    // from the current value (below 0.5 = fade in), which flipped the wrong way whenever two state changes landed
+    // close together and left the combat layer playing after combat ended.
+    private IEnumerator FadeCombatVolume(bool fadeIn)
     {
         RuntimeManager.StudioSystem.getParameterByName("Combat Track Volume", out float combatVol);
+        combatVol = Mathf.Clamp01(combatVol);
 
-        if (combatVol < 0.5f)
+        if (fadeIn)
         {
             curMusicState = MusicCycleState.Combat;
             // fade regular track volume to full volume when fading combat volume on
@@ -629,17 +694,15 @@ public class MusicManager : Singleton<MusicManager>
         if (gameState == GameStateManager.GameState.PEACEFUL)
         {
             // state changed and now its peaceful
-            ToggleComabatVolume();
+            SetCombatMusic(false);
             curMusicState = MusicCycleState.Playing;
         }
-        else if (gameState == GameStateManager.GameState.PURSUED)
+        else
         {
-            ToggleComabatVolume();
+            // PURSUED, or PURSUED_BY_APEX: the Apex only sets that once it has seen the player and is chasing
+            // them (not while investigating), and keeps it through its lunge
+            SetCombatMusic(true);
             curMusicState = MusicCycleState.Combat;
-        }
-        else if (gameState == GameStateManager.GameState.PURSUED_BY_APEX)
-        {
-            // play apex fight music?
         }
     }
 }

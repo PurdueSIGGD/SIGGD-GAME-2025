@@ -21,4 +21,7 @@ public class PlayerSaveData
     public Vector3 RespawnPosition = new(480.5f, 7.2f, -4.1f);
     public int slimeLevel = 0;
     public float radiationLevel = 0f;
+
+    // Mushroom types eaten this playthrough, for the Try_Every_Mushroom achievement (see AchievementProgress).
+    public System.Collections.Generic.List<string> eatenMushrooms = new();
 }

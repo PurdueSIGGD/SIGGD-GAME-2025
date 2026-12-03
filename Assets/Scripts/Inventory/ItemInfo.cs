@@ -24,7 +24,7 @@ public class ItemInfo : ScriptableObject
         Binoculars,
         Rock,
         RockSpear,
-        StunTrap,
+        BouncyPad,
         Apple,
         CaptureOrb,
         Empty,
@@ -40,11 +40,11 @@ public class ItemInfo : ScriptableObject
         Bait,
         ChewyBait,
         EnticingBait,
-        MusicBox,
+        MusicBox1,
         BlueMushroom,
         YellowMushroom,
         LightTrap,
-        LogTrap,
+        LogBridge,
         UmbrellaTrap,
         Placeholder,
         MusicBox2,
@@ -73,7 +73,7 @@ public class ItemInfo : ScriptableObject
     public GameObject itemPlacementPrefab; // prefab for the item placement variant when previewing placement
 
     // Each music box exists exactly once in the world
-    public bool IsMusicBox => itemName == ItemName.MusicBox || itemName == ItemName.MusicBox2 || itemName == ItemName.MusicBox3
+    public bool IsMusicBox => itemName == ItemName.MusicBox1 || itemName == ItemName.MusicBox2 || itemName == ItemName.MusicBox3
         || itemName == ItemName.MusicBox4 || itemName == ItemName.MusicBox5;
 
     public void log() {
