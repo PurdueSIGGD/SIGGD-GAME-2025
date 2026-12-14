@@ -92,9 +92,9 @@ public class AxeColorDecider : MonoBehaviour
                 Debug.Log("AxeColorDecider: applied axe material");
                 break;
 
-            case ItemInfo.ItemName.RockSpear:
+            case ItemInfo.ItemName.RedAxe:
                 if (Material2 != null) cachedRenderer.material = Material2;
-                Debug.Log("AxeColorDecider: applied rock spear material");
+                Debug.Log("AxeColorDecider: applied red axe material");
                 break;
 
             default:

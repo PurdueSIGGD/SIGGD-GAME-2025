@@ -3,7 +3,7 @@ using System.Collections;
 
 public class OrangeMushroomItemAction : IPlayerActionStrategy
 {
-    [SerializeField] private float speedMultiplier = 2f;
+    [SerializeField] private float speedMultiplier = 1.2f;
 
     private static readonly string eatSound = "PlayerConsume";
     protected override void OnEnter()

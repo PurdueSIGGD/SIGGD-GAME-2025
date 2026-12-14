@@ -51,6 +51,7 @@ public class ItemInfo : ScriptableObject
         MusicBox3,
         MusicBox4,
         MusicBox5,
+        RedAxe,
     };
 
     [SerializeField] public ItemType itemType;// type of item
